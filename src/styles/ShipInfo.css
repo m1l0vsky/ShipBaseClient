@@ -1,0 +1,135 @@
+.ship-info-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  padding: 15px;
+  background: rgba(20, 24, 41, 0.8);
+  border-top: 1px solid #1a1f3a;
+  border-radius: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  backdrop-filter: blur(10px);
+}
+
+.info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.info-section h3 {
+  margin: 0;
+  color: #00ff00;
+  font-size: 14px;
+  text-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+  border-bottom: 1px solid #1a1f3a;
+  padding-bottom: 8px;
+}
+
+.ships-list, .crashes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.ship-item, .crash-item {
+  padding: 10px;
+  background: rgba(10, 14, 39, 0.5);
+  border: 1px solid #1a1f3a;
+  border-radius: 4px;
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.ship-item:hover, .crash-item:hover {
+  background: rgba(0, 255, 0, 0.05);
+  border-color: #00ff00;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.1);
+}
+
+.ship-id {
+  font-weight: bold;
+  color: #00ff00;
+  margin-bottom: 4px;
+}
+
+.ship-name {
+  color: #b0b6ff;
+}
+
+.ship-coords {
+  color: #888;
+  font-size: 11px;
+}
+
+.ship-time {
+  color: #666;
+  font-size: 11px;
+}
+
+.crash-ship {
+  font-weight: bold;
+  color: #ff6b6b;
+  margin-bottom: 4px;
+}
+
+.crash-coords {
+  color: #888;
+  font-size: 11px;
+}
+
+.crash-message {
+  color: #b0b6ff;
+  margin: 4px 0;
+  word-break: break-word;
+}
+
+.crash-time {
+  color: #666;
+  font-size: 11px;
+}
+
+.empty-message {
+  color: #666;
+  text-align: center;
+  padding: 20px;
+  font-style: italic;
+}
+
+/* Scrollbar styling */
+.ships-list::-webkit-scrollbar,
+.crashes-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ships-list::-webkit-scrollbar-track,
+.crashes-list::-webkit-scrollbar-track {
+  background: rgba(10, 14, 39, 0.3);
+  border-radius: 3px;
+}
+
+.ships-list::-webkit-scrollbar-thumb,
+.crashes-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 0, 0.3);
+  border-radius: 3px;
+}
+
+.ships-list::-webkit-scrollbar-thumb:hover,
+.crashes-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 0, 0.6);
+}
+
+@media (max-width: 1024px) {
+  .ship-info-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .ship-info-panel {
+    display: none;
+  }
+}
+

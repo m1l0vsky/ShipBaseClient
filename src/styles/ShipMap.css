@@ -1,0 +1,111 @@
+.ship-map-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  flex: 1;
+  background: linear-gradient(135deg, #0a0e27 0%, #141829 100%);
+  color: #fff;
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+}
+
+.map-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(20, 24, 41, 0.8);
+  padding: 15px 20px;
+  border-radius: 8px;
+  border: 1px solid #1a1f3a;
+  backdrop-filter: blur(10px);
+}
+
+.control-btn {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+  border: none;
+  border-radius: 4px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Courier New', monospace;
+}
+
+.control-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+}
+
+.control-btn:active {
+  transform: scale(0.95);
+}
+
+.zoom-info {
+  font-size: 14px;
+  color: #00ff00;
+  text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+}
+
+.ship-map-canvas {
+  flex: 1;
+  border: 2px solid #00ff00;
+  border-radius: 4px;
+  background: #0a0e27;
+  cursor: grab;
+  box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+  transition: box-shadow 0.3s ease;
+}
+
+.ship-map-canvas:active {
+  cursor: grabbing;
+  box-shadow: 0 0 50px rgba(0, 255, 0, 0.4);
+}
+
+.map-legend {
+  display: flex;
+  gap: 30px;
+  background: rgba(20, 24, 41, 0.8);
+  padding: 15px 20px;
+  border-radius: 8px;
+  border: 1px solid #1a1f3a;
+  backdrop-filter: blur(10px);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  box-shadow: 0 0 10px currentColor;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ship-map-container {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .map-controls {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .zoom-info {
+    font-size: 12px;
+  }
+
+  .map-legend {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+}
+
