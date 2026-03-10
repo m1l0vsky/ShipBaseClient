@@ -1,11 +1,34 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import '../styles/ShipInfo.css';
 
-const ShipInfo = ({ ships, crashes, selectedShip }) => {
+const ShipInfo = ({ ships, moves, crashes, selectedShip }) => {
+  // Derive sector position from latest move per ship
+  const shipWithSector = useMemo(() => {
+    const latestMove = new Map();
+    (moves || []).forEach(m => {
+      const prev = latestMove.get(m.shipId);
+      if (!prev || new Date(m.timestamp) > new Date(prev.timestamp)) {
+        latestMove.set(m.shipId, m);
+      }
+    });
+
+    return ships.map(ship => {
+      const move = latestMove.get(ship.shipId);
+      return {
+        ...ship,
+        sectorX: move ? move.sectorX : ship.lastAbsX,
+        sectorY: move ? move.sectorY : ship.lastAbsY,
+      };
+    });
+  }, [ships, moves]);
+
   // If a ship is selected, show it prominently at the top
   const sortedShips = selectedShip
-    ? [selectedShip, ...ships.filter(s => s.shipId !== selectedShip.shipId)]
-    : ships;
+    ? [
+        shipWithSector.find(s => s.shipId === selectedShip.shipId),
+        ...shipWithSector.filter(s => s.shipId !== selectedShip.shipId)
+      ].filter(Boolean)
+    : shipWithSector;
 
   return (
     <div className="ship-info-panel">
@@ -23,7 +46,7 @@ const ShipInfo = ({ ships, crashes, selectedShip }) => {
                 <div className="ship-id">{ship.shipId}</div>
                 <div className="ship-name">{ship.name || 'Unbekannt'}</div>
                 <div className="ship-coords">
-                  Position: ({ship.lastAbsX}, {ship.lastAbsY})
+                  Sektor: ({ship.sectorX}, {ship.sectorY})
                 </div>
                 <div className="ship-time">
                   Zuletzt gesehen: {ship.lastSeen ? new Date(ship.lastSeen).toLocaleString('de-DE') : 'N/A'}

@@ -85,7 +85,7 @@ function App() {
       <div className="main-content">
         <div className="sidebar">
           <SearchPanel ships={ships} onSelectShip={setSelectedShip} selectedShip={selectedShip} />
-          <ShipInfo ships={ships} crashes={crashes} selectedShip={selectedShip} />
+          <ShipInfo ships={ships} moves={moves} crashes={crashes} selectedShip={selectedShip} />
         </div>
         <ShipMap
           ships={ships}

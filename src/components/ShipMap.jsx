@@ -5,45 +5,50 @@ const GRID_SIZE = 100;
 const CELL_SIZE = 7;
 const CANVAS_SIZE = GRID_SIZE * CELL_SIZE;
 
+// Ground types from the Ocean server: Water, Land, Ice, Harbour, None
 const GROUND_COLORS = {
-  WATER:   '#0a1628',
-  SAND:    '#c2b280',
-  ROCK:    '#6b6b6b',
-  CORAL:   '#ff6f61',
-  MUD:     '#5c4033',
-  GRAVEL:  '#a0a0a0',
-  ICE:     '#b0e0e6',
-  KELP:    '#2e7d32',
-  CLAY:    '#b07040',
-  BASALT:  '#3b3b3b',
+  'Water':   '#0a2a4a',
+  'Land':    '#3a7d2e',
+  'Ice':     '#b0dce6',
+  'Harbour': '#c2a83e',
+  'None':    '#0a1628',
 };
 
 const getGroundColor = (ground, height) => {
-  const base = GROUND_COLORS[ground?.toUpperCase()] || GROUND_COLORS.WATER;
-  if (!ground) return GROUND_COLORS.WATER;
+  const key = ground || 'None';
+  const base = GROUND_COLORS[key] || GROUND_COLORS['None'];
   // Darken/lighten based on height
-  const factor = Math.max(0.4, Math.min(1.4, 1 + height / 200));
+  const factor = Math.max(0.5, Math.min(1.5, 1 + height / 200));
   return adjustBrightness(base, factor);
 };
 
 const adjustBrightness = (hex, factor) => {
-  const r = Math.min(255, Math.max(0, Math.round(parseInt(hex.slice(1, 3), 16) * factor)));
-  const g = Math.min(255, Math.max(0, Math.round(parseInt(hex.slice(3, 5), 16) * factor)));
-  const b = Math.min(255, Math.max(0, Math.round(parseInt(hex.slice(5, 7), 16) * factor)));
+  let r, g, b;
+  if (hex.startsWith('#')) {
+    r = parseInt(hex.slice(1, 3), 16);
+    g = parseInt(hex.slice(3, 5), 16);
+    b = parseInt(hex.slice(5, 7), 16);
+  } else {
+    return hex;
+  }
+  r = Math.min(255, Math.max(0, Math.round(r * factor)));
+  g = Math.min(255, Math.max(0, Math.round(g * factor)));
+  b = Math.min(255, Math.max(0, Math.round(b * factor)));
   return `rgb(${r},${g},${b})`;
 };
 
-const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
+const ShipMap = ({ ships, moves, crashes, radars, selectedShip, onSelectShip }) => {
   const canvasRef = useRef(null);
   const [tooltip, setTooltip] = useState(null);
 
-  // Build lookup maps for fast rendering
+  // Build radar lookup map
   const radarMap = useMemo(() => {
     const map = new Map();
     radars.forEach(r => map.set(`${r.sectorX},${r.sectorY}`, r));
     return map;
   }, [radars]);
 
+  // Build crash lookup map (by sectorX, sectorY)
   const crashMap = useMemo(() => {
     const map = new Map();
     crashes.forEach(c => {
@@ -54,38 +59,58 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
     return map;
   }, [crashes]);
 
-  const shipMap = useMemo(() => {
-    const map = new Map();
-    ships.forEach(s => {
-      const key = `${s.lastAbsX},${s.lastAbsY}`;
-      if (!map.has(key)) map.set(key, []);
-      map.get(key).push(s);
+  // Derive each ship's last known SECTOR position from moves
+  // Falls back to lastAbsX/Y if no moves exist (launch position)
+  const shipPositions = useMemo(() => {
+    // Group moves by shipId → get the latest move per ship
+    const latestMove = new Map();
+    moves.forEach(m => {
+      const prev = latestMove.get(m.shipId);
+      if (!prev || new Date(m.timestamp) > new Date(prev.timestamp)) {
+        latestMove.set(m.shipId, m);
+      }
     });
-    return map;
-  }, [ships]);
+
+    return ships.map(ship => {
+      const move = latestMove.get(ship.shipId);
+      if (move) {
+        return {
+          ...ship,
+          mapX: move.sectorX,
+          mapY: move.sectorY,
+          source: 'move',
+        };
+      }
+      // Fallback: use lastAbsX/Y (launch position, also sector-based)
+      return {
+        ...ship,
+        mapX: ship.lastAbsX,
+        mapY: ship.lastAbsY,
+        source: 'launch',
+      };
+    });
+  }, [ships, moves]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    // Clear
-    ctx.fillStyle = '#0a1628';
+    // Clear with deep ocean color
+    ctx.fillStyle = GROUND_COLORS['None'];
     ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
     // Draw ground (radar data)
-    for (let x = 0; x < GRID_SIZE; x++) {
-      for (let y = 0; y < GRID_SIZE; y++) {
-        const radar = radarMap.get(`${x},${y}`);
-        if (radar) {
-          ctx.fillStyle = getGroundColor(radar.ground, radar.height);
-          ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-        }
+    radarMap.forEach((radar, key) => {
+      const [x, y] = key.split(',').map(Number);
+      if (x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE) {
+        ctx.fillStyle = getGroundColor(radar.ground, radar.height);
+        ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
       }
-    }
+    });
 
-    // Draw grid lines (subtle)
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    // Draw grid lines every 10 sectors
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.lineWidth = 0.5;
     for (let i = 0; i <= GRID_SIZE; i += 10) {
       ctx.beginPath();
@@ -104,18 +129,27 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
     ctx.textAlign = 'center';
     for (let i = 0; i <= GRID_SIZE; i += 10) {
       ctx.fillText(i, i * CELL_SIZE + CELL_SIZE / 2, CANVAS_SIZE - 2);
-      ctx.fillText(i, 12, i * CELL_SIZE + CELL_SIZE / 2 + 3);
+    }
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= GRID_SIZE; i += 10) {
+      ctx.fillText(i, CELL_SIZE * 3 - 2, i * CELL_SIZE + CELL_SIZE / 2 + 3);
     }
 
-    // Draw crashes
+    // Draw crashes (X marks)
     crashMap.forEach((crashList, key) => {
       const [cx, cy] = key.split(',').map(Number);
+      if (cx < 0 || cx >= GRID_SIZE || cy < 0 || cy >= GRID_SIZE) return;
       const px = cx * CELL_SIZE + CELL_SIZE / 2;
       const py = cy * CELL_SIZE + CELL_SIZE / 2;
       const s = CELL_SIZE / 2;
 
+      // Red background
+      ctx.fillStyle = 'rgba(255,0,0,0.2)';
+      ctx.fillRect(cx * CELL_SIZE, cy * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+
+      // X mark
       ctx.strokeStyle = '#ff3333';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(px - s, py - s);
       ctx.lineTo(px + s, py + s);
@@ -124,54 +158,54 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
       ctx.moveTo(px + s, py - s);
       ctx.lineTo(px - s, py + s);
       ctx.stroke();
-
-      // Red glow
-      ctx.fillStyle = 'rgba(255,0,0,0.15)';
-      ctx.fillRect(cx * CELL_SIZE, cy * CELL_SIZE, CELL_SIZE, CELL_SIZE);
     });
 
-    // Draw ships
-    ships.forEach(ship => {
-      const px = ship.lastAbsX * CELL_SIZE + CELL_SIZE / 2;
-      const py = ship.lastAbsY * CELL_SIZE + CELL_SIZE / 2;
+    // Draw ships at their sector positions
+    shipPositions.forEach(ship => {
+      const sx = ship.mapX;
+      const sy = ship.mapY;
+      if (sx == null || sy == null) return;
+      if (sx < 0 || sx >= GRID_SIZE || sy < 0 || sy >= GRID_SIZE) return;
+
+      const px = sx * CELL_SIZE + CELL_SIZE / 2;
+      const py = sy * CELL_SIZE + CELL_SIZE / 2;
       const isSelected = selectedShip && selectedShip.shipId === ship.shipId;
 
-      // Selection highlight
+      // Selection ring
       if (isSelected) {
         ctx.strokeStyle = '#ffff00';
         ctx.lineWidth = 2;
-        ctx.strokeRect(
-          ship.lastAbsX * CELL_SIZE - 2,
-          ship.lastAbsY * CELL_SIZE - 2,
-          CELL_SIZE + 4,
-          CELL_SIZE + 4
-        );
-        // Glow
+        ctx.beginPath();
+        ctx.arc(px, py, CELL_SIZE / 2 + 3, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.shadowColor = '#ffff00';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 10;
       }
 
       // Ship dot
       ctx.fillStyle = isSelected ? '#ffff00' : '#00ff88';
       ctx.beginPath();
-      ctx.arc(px, py, CELL_SIZE / 2.5, 0, Math.PI * 2);
+      ctx.arc(px, py, CELL_SIZE / 2, 0, Math.PI * 2);
       ctx.fill();
 
+      // Reset shadow
       ctx.shadowColor = 'transparent';
       ctx.shadowBlur = 0;
 
-      // Ship name label
+      // Name label
       ctx.fillStyle = isSelected ? '#ffff00' : '#00ff88';
-      ctx.font = `bold 8px monospace`;
+      ctx.font = 'bold 8px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(ship.name || ship.shipId, px + CELL_SIZE / 2 + 2, py - 2);
+      const label = ship.name || ship.shipId;
+      ctx.fillText(label, px + CELL_SIZE / 2 + 2, py - 3);
     });
 
-  }, [ships, crashes, radarMap, crashMap, selectedShip]);
+  }, [shipPositions, crashMap, radarMap, selectedShip]);
 
-  const handleCanvasClick = (e) => {
+  // Convert mouse event to sector coordinates
+  const mouseToSector = (e) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
     const scaleX = CANVAS_SIZE / rect.width;
     const scaleY = CANVAS_SIZE / rect.height;
@@ -179,41 +213,40 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
     const my = (e.clientY - rect.top) * scaleY;
     const cellX = Math.floor(mx / CELL_SIZE);
     const cellY = Math.floor(my / CELL_SIZE);
+    return { cellX, cellY };
+  };
 
-    // Check if a ship is at this cell
-    const clickedShip = ships.find(
-      s => s.lastAbsX === cellX && s.lastAbsY === cellY
+  const handleCanvasClick = (e) => {
+    const pos = mouseToSector(e);
+    if (!pos) return;
+    const { cellX, cellY } = pos;
+
+    const clickedShip = shipPositions.find(
+      s => s.mapX === cellX && s.mapY === cellY
     );
-    if (clickedShip) {
-      onSelectShip?.(clickedShip);
-    } else {
-      onSelectShip?.(null);
-    }
+    onSelectShip?.(clickedShip || null);
   };
 
   const handleCanvasMouseMove = (e) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = CANVAS_SIZE / rect.width;
-    const scaleY = CANVAS_SIZE / rect.height;
-    const mx = (e.clientX - rect.left) * scaleX;
-    const my = (e.clientY - rect.top) * scaleY;
-    const cellX = Math.floor(mx / CELL_SIZE);
-    const cellY = Math.floor(my / CELL_SIZE);
+    const pos = mouseToSector(e);
+    if (!pos) return;
+    const { cellX, cellY } = pos;
 
     if (cellX < 0 || cellX >= GRID_SIZE || cellY < 0 || cellY >= GRID_SIZE) {
       setTooltip(null);
       return;
     }
 
-    const shipHere = ships.filter(s => s.lastAbsX === cellX && s.lastAbsY === cellY);
+    const canvas = canvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+
+    const shipsHere = shipPositions.filter(s => s.mapX === cellX && s.mapY === cellY);
     const crashHere = crashMap.get(`${cellX},${cellY}`) || [];
     const radar = radarMap.get(`${cellX},${cellY}`);
 
     const lines = [`Sektor (${cellX}, ${cellY})`];
     if (radar) lines.push(`Boden: ${radar.ground}, Höhe: ${radar.height}`);
-    shipHere.forEach(s => lines.push(`🚢 ${s.name || s.shipId}`));
+    shipsHere.forEach(s => lines.push(`🚢 ${s.name || s.shipId}`));
     crashHere.forEach(c => lines.push(`💥 ${c.shipId}: ${c.message || 'Crash'}`));
 
     setTooltip({
@@ -227,11 +260,13 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
     setTooltip(null);
   };
 
-  // Collect unique ground types for legend
+  // Unique ground types for legend
   const groundTypes = useMemo(() => {
     const types = new Set();
-    radars.forEach(r => types.add(r.ground?.toUpperCase()));
-    return [...types].filter(Boolean);
+    radars.forEach(r => {
+      if (r.ground) types.add(r.ground);
+    });
+    return [...types];
   }, [radars]);
 
   return (
@@ -239,7 +274,7 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
       <div className="map-header">
         <span className="map-title">🗺️ Sektorkarte ({GRID_SIZE}×{GRID_SIZE})</span>
         <span className="map-stats">
-          {ships.length} Schiffe · {crashes.length} Crashes · {radars.length} Radar-Sektoren
+          {ships.length} Schiffe · {crashes.length} Crashes · {radars.length} Radar
         </span>
       </div>
 
@@ -278,7 +313,7 @@ const ShipMap = ({ ships, crashes, radars, selectedShip, onSelectShip }) => {
           <div className="legend-item" key={type}>
             <span
               className="legend-color"
-              style={{ backgroundColor: GROUND_COLORS[type] || '#0a1628' }}
+              style={{ backgroundColor: GROUND_COLORS[type] || GROUND_COLORS['None'] }}
             ></span>
             <span>{type}</span>
           </div>
