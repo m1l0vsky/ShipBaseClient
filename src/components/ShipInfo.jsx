@@ -16,8 +16,8 @@ const ShipInfo = ({ ships, moves, crashes, selectedShip }) => {
       const move = latestMove.get(ship.shipId);
       return {
         ...ship,
-        sectorX: move ? move.sectorX : ship.lastAbsX,
-        sectorY: move ? move.sectorY : ship.lastAbsY,
+        sectorX: move ? move.sectorX : null,
+        sectorY: move ? move.sectorY : null,
       };
     });
   }, [ships, moves]);
@@ -46,7 +46,7 @@ const ShipInfo = ({ ships, moves, crashes, selectedShip }) => {
                 <div className="ship-id">{ship.shipId}</div>
                 <div className="ship-name">{ship.name || 'Unbekannt'}</div>
                 <div className="ship-coords">
-                  Sektor: ({ship.sectorX}, {ship.sectorY})
+                  Sektor: {ship.sectorX != null ? `(${ship.sectorX}, ${ship.sectorY})` : '–'}
                 </div>
                 <div className="ship-time">
                   Zuletzt gesehen: {ship.lastSeen ? new Date(ship.lastSeen).toLocaleString('de-DE') : 'N/A'}
