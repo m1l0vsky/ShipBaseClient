@@ -98,6 +98,24 @@
   font-weight: bold;
 }
 
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  min-width: 280px;
+  max-width: 360px;
+  background: rgba(10, 14, 39, 0.95);
+  border-right: 1px solid var(--border-color);
+  overflow-y: auto;
+}
+
 .error-banner {
   background: rgba(255, 0, 0, 0.1);
   border: 1px solid var(--secondary-color);

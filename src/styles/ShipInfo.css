@@ -1,12 +1,8 @@
 .ship-info-panel {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  padding: 15px;
-  background: rgba(20, 24, 41, 0.8);
-  border-top: 1px solid #1a1f3a;
-  border-radius: 4px;
-  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
   overflow-y: auto;
   backdrop-filter: blur(10px);
 }
@@ -14,32 +10,33 @@
 .info-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  padding: 12px 15px;
+  border-bottom: 1px solid #1a1f3a;
 }
 
 .info-section h3 {
-  margin: 0;
+  margin: 0 0 8px 0;
   color: #00ff00;
-  font-size: 14px;
+  font-size: 13px;
   text-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+  padding-bottom: 6px;
   border-bottom: 1px solid #1a1f3a;
-  padding-bottom: 8px;
 }
 
 .ships-list, .crashes-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 250px;
+  gap: 6px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
 .ship-item, .crash-item {
-  padding: 10px;
+  padding: 8px 10px;
   background: rgba(10, 14, 39, 0.5);
   border: 1px solid #1a1f3a;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11px;
   transition: all 0.3s ease;
 }
 
@@ -49,10 +46,16 @@
   box-shadow: 0 0 10px rgba(0, 255, 0, 0.1);
 }
 
+.ship-item.highlighted {
+  border-color: #ffff00;
+  background: rgba(255, 255, 0, 0.08);
+  box-shadow: 0 0 8px rgba(255, 255, 0, 0.15);
+}
+
 .ship-id {
   font-weight: bold;
   color: #00ff00;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .ship-name {
@@ -61,41 +64,43 @@
 
 .ship-coords {
   color: #888;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .ship-time {
   color: #666;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .crash-ship {
   font-weight: bold;
   color: #ff6b6b;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .crash-coords {
   color: #888;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .crash-message {
   color: #b0b6ff;
-  margin: 4px 0;
+  margin: 2px 0;
   word-break: break-word;
+  font-size: 10px;
 }
 
 .crash-time {
   color: #666;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .empty-message {
   color: #666;
   text-align: center;
-  padding: 20px;
+  padding: 15px;
   font-style: italic;
+  font-size: 11px;
 }
 
 /* Scrollbar styling */
@@ -120,16 +125,3 @@
 .crashes-list::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 255, 0, 0.6);
 }
-
-@media (max-width: 1024px) {
-  .ship-info-panel {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .ship-info-panel {
-    display: none;
-  }
-}
-

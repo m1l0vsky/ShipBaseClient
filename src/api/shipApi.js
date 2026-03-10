@@ -11,6 +11,8 @@ export const shipApi = {
   getAllShips: () => api.get('/all'),
   getAllMoves: () => api.get('/moves'),
   getAllCrashes: () => api.get('/crashes'),
+  getAllRadars: () => api.get('/radars'),
+  getAllScans: () => api.get('/scans'),
 };
 
 export default api;
