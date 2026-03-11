@@ -13,6 +13,8 @@ export const shipApi = {
   getAllCrashes: () => api.get('/crashes'),
   getAllRadars: () => api.get('/radars'),
   getAllScans: () => api.get('/scans'),
+  deleteAllShips: () => api.delete('/ships'),
+  deleteAllScanAndRadar: () => api.delete('/scans-radars'),
 };
 
 export default api;

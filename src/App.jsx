@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import './App.css'
 import ShipMap from './components/ShipMap'
-import ShipInfo from './components/ShipInfo'
-import SearchPanel from './components/SearchPanel'
+import StatusPanel from './components/StatusPanel'
 import { shipApi } from './api/shipApi'
 
 function App() {
@@ -10,6 +9,7 @@ function App() {
   const [moves, setMoves] = useState([])
   const [crashes, setCrashes] = useState([])
   const [radars, setRadars] = useState([])
+  const [scans, setScans] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [lastUpdate, setLastUpdate] = useState(new Date())
@@ -18,17 +18,19 @@ function App() {
   const fetchData = useCallback(async () => {
     try {
       setError(null)
-      const [shipsRes, movesRes, crashesRes, radarsRes] = await Promise.all([
+      const [shipsRes, movesRes, crashesRes, radarsRes, scansRes] = await Promise.all([
         shipApi.getAllShips(),
         shipApi.getAllMoves(),
         shipApi.getAllCrashes(),
-        shipApi.getAllRadars()
+        shipApi.getAllRadars(),
+        shipApi.getAllScans()
       ])
 
       setShips(shipsRes.data || [])
       setMoves(movesRes.data || [])
       setCrashes(crashesRes.data || [])
       setRadars(radarsRes.data || [])
+      setScans(scansRes.data || [])
       setLastUpdate(new Date())
       setLoading(false)
     } catch (err) {
@@ -84,14 +86,14 @@ function App() {
 
       <div className="main-content">
         <div className="sidebar">
-          <SearchPanel ships={ships} onSelectShip={setSelectedShip} selectedShip={selectedShip} />
-          <ShipInfo ships={ships} moves={moves} crashes={crashes} selectedShip={selectedShip} />
+          <StatusPanel ships={ships} moves={moves} crashes={crashes} selectedShip={selectedShip} onSelectShip={setSelectedShip} />
         </div>
         <ShipMap
           ships={ships}
           moves={moves}
           crashes={crashes}
           radars={radars}
+          scans={scans}
           selectedShip={selectedShip}
           onSelectShip={setSelectedShip}
         />

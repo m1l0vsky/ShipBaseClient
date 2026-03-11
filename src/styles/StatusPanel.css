@@ -1,0 +1,252 @@
+.status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(20, 24, 41, 0.95);
+  border-radius: 6px;
+  border: 1px solid #1a1f3a;
+  padding: 10px;
+  font-family: 'Courier New', monospace;
+  overflow-y: auto;
+  max-height: 100%;
+}
+
+.status-search-input {
+  width: 100%;
+  padding: 6px 10px;
+  background: rgba(10, 14, 30, 0.8);
+  border: 1px solid #1a1f3a;
+  border-radius: 4px;
+  color: #e0e6ff;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.status-search-input::placeholder {
+  color: #555;
+}
+
+.status-search-input:focus {
+  border-color: #00ff88;
+  box-shadow: 0 0 4px rgba(0, 255, 136, 0.2);
+}
+
+.status-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.status-header {
+  padding: 4px 0;
+}
+
+.status-header h3 {
+  margin: 0;
+  font-size: 13px;
+  color: #00ff88;
+  text-shadow: 0 0 6px rgba(0, 255, 136, 0.3);
+}
+
+.inactive-header h3 {
+  color: #888;
+  text-shadow: none;
+}
+
+.crashes-header h3 {
+  color: #ff4444;
+  text-shadow: 0 0 6px rgba(255, 68, 68, 0.3);
+}
+
+.ship-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ship-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ship-entry:hover {
+  background: rgba(0, 255, 136, 0.08);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+.ship-entry.selected {
+  background: rgba(255, 255, 0, 0.1);
+  border-color: #ffff00;
+}
+
+.ship-entry.inactive:not(.selected) {
+  opacity: 0.6;
+}
+
+.ship-entry.crashed:not(.selected) {
+  opacity: 0.7;
+}
+
+.ship-entry.crashed:hover {
+  background: rgba(255, 50, 50, 0.08);
+  border-color: rgba(255, 50, 50, 0.2);
+}
+
+.ship-entry.crashed.selected {
+  background: rgba(255, 255, 0, 0.1);
+  border-color: #ffff00;
+}
+
+.ship-entry-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ship-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ship-status-dot.active {
+  background: #00ff88;
+  box-shadow: 0 0 4px rgba(0, 255, 136, 0.5);
+}
+
+.ship-status-dot.inactive {
+  background: #666666;
+}
+
+.ship-status-dot.crashed {
+  background: #ff4444;
+}
+
+.ship-entry-name {
+  font-size: 12px;
+  font-weight: bold;
+  color: #e0e6ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ship-entry.selected .ship-entry-name {
+  color: #ffff00;
+}
+
+.ship-entry-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+}
+
+.ship-entry-sector {
+  font-size: 10px;
+  color: #888;
+}
+
+.ship-entry-tag {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.inactive-tag {
+  background: rgba(102, 102, 102, 0.3);
+  color: #999;
+}
+
+.crashed-tag {
+  background: rgba(255, 50, 50, 0.2);
+  color: #ff6666;
+}
+
+.ship-entry-crash-msg {
+  font-size: 9px;
+  color: #cc4444;
+  padding-left: 14px;
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.crash-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 10px;
+  color: #ff6666;
+  border-radius: 3px;
+  background: rgba(255, 50, 50, 0.05);
+}
+
+.crash-entry-ship {
+  font-weight: bold;
+}
+
+.crash-entry-sector {
+  color: #cc4444;
+}
+
+.empty-msg {
+  font-size: 11px;
+  color: #666;
+  padding: 8px;
+  text-align: center;
+}
+
+.status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #1a1f3a;
+}
+
+.action-btn {
+  padding: 6px 10px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background: rgba(30, 30, 50, 0.8);
+  color: #ccc;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.action-btn:hover {
+  background: rgba(50, 50, 70, 0.9);
+  color: #fff;
+}
+
+.delete-ships-btn:hover {
+  border-color: #ff4444;
+  color: #ff6666;
+}
+
+.delete-scan-btn:hover {
+  border-color: #ffaa00;
+  color: #ffcc44;
+}
+
